@@ -60,112 +60,76 @@
       .love-album :focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
 
       .love-book {
-        width: min(100%, 560px);
-        height: 100vh;
-        height: 100dvh;
-        min-height: 270px;
+        text-align: initial;
+        width: min(100%, 550px);
         margin-inline: auto;
-        padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-          max(9px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+          max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
         display: grid;
-        grid-template-rows: auto minmax(0, 1fr) auto;
-        gap: clamp(6px, 1.6vh, 15px);
-      }
-      .love-book__header, .love-book__nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .love-book__title { font-size: clamp(18px, 4vw, 23px); font-style: italic; }
-      .love-book__count, .love-player__time {
-        font: 500 11px/1.2 system-ui, sans-serif;
-        font-variant-numeric: tabular-nums;
-        color: var(--muted);
-      }
-      .love-book__count { min-width: 46px; text-align: right; letter-spacing: .09em; }
-
-      .love-book__viewport {
-        --frame-height: 70vh;
-        min-width: 0;
-        min-height: 0;
-        display: grid;
-        place-items: center;
-        overflow: hidden;
-        perspective: 1300px;
-        touch-action: pan-y pinch-zoom;
+        gap: clamp(18px, 5vw, 30px);
       }
       .love-page {
-        width: 100%;
-        max-height: 100%;
+        min-width: 0;
+        margin: 0;
         display: grid;
         justify-items: center;
-        align-content: center;
-        gap: 8px;
-        overflow: auto;
-        scrollbar-width: thin;
+        gap: 12px;
       }
       .love-page > * { min-width: 0; max-width: 100%; }
-      .love-page[data-direction] {
-        animation: love-turn .48s cubic-bezier(.2, .75, .25, 1) both;
-        transform-origin: left center;
-      }
-      .love-page[data-direction="back"] { --turn-x: -9%; --turn-angle: -10deg; transform-origin: right center; }
-      @keyframes love-turn {
-        from { opacity: .15; transform: translateX(var(--turn-x, 9%)) rotateY(var(--turn-angle, 10deg)) scale(.975); }
-        to { opacity: 1; transform: translateX(0) rotateY(0) scale(1); }
-      }
       .love-page > :is(section, article, figure, div) { margin: 0; }
       .love-page img {
         display: block;
         max-width: 100%;
-        max-height: var(--frame-height);
-        object-fit: contain;
-        border-radius: 12px;
-      }
-      .love-page > img, .love-page > :is(section, article, figure, div) > img {
-        width: auto;
         height: auto;
         margin-inline: auto;
+        border-radius: 12px;
       }
-      .love-page .flip img { margin-inline: auto; width: 100%; }
-      .love-page--audio img { max-height: max(100px, calc(var(--frame-height) - 78px)); }
 
       .love-cover {
-        position: relative;
-        isolation: isolate;
-        width: min(100%, calc(var(--frame-height) * var(--cover-ratio, .5625)));
+        width: 100%;
+        max-width: 460px;
         margin: 0;
-        border-radius: 12px;
-        overflow: hidden;
-        background: #31171c;
-      }
-      .love-cover > :is(section, article, figure, div) { margin: 0; }
-      .love-cover img { width: 100%; height: auto; max-height: none; }
-      .love-cover .love-player {
-        position: absolute;
-        bottom: 8%;
-        left: 8%;
-        width: 84%;
-      }
-      .love-cover--original .love-player { top: 61.2%; bottom: auto; left: 10%; width: 80%; }
-      .love-cover__hint {
-        position: absolute;
-        inset: 72.7% 18.5% auto;
-        min-height: 10.1%;
+        padding-bottom: clamp(18px, 5vw, 30px);
         display: grid;
-        place-items: center;
-        margin: 0;
-        clip-path: polygon(3% 15%, 11% 8%, 25% 7%, 53% 4%, 76% 7%, 93% 3%, 97% 13%,
-          100% 47%, 96% 79%, 91% 87%, 72% 91%, 43% 92%, 18% 98%, 5% 90%, 2% 73%, 0 42%);
-        background:
-          repeating-linear-gradient(10deg, #6b3a1710 0 1px, transparent 1px 5px),
-          radial-gradient(ellipse at 45% 28%, #e8cbaa, #c79976);
-        color: #4a211e;
-        font-size: clamp(11px, 3.8vw, 17px);
-        font-style: italic;
-        text-align: center;
-        transform: rotate(-1deg);
+        justify-items: center;
+        border: 1px solid #ae776157;
+        border-radius: 16px;
+        overflow: hidden;
+        background: linear-gradient(160deg, #391b1e, #2a1015 75%);
+        box-shadow: 0 12px 30px #16090b55;
+      }
+      .love-cover__art { position: relative; width: 100%; }
+      .love-cover__art--trimmed { aspect-ratio: var(--cover-ratio) / .606; overflow: hidden; }
+      .love-cover__art::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 14%;
+        background: linear-gradient(transparent, #2a1015 96%);
+        pointer-events: none;
+      }
+      .love-cover .love-cover__art img { width: 100%; border-radius: 0; }
+      .love-cover .love-player {
+        z-index: 1;
+        width: min(86%, 355px);
+        margin: -4px 0 0;
+      }
+
+      .love-caption {
+        width: min(100% - 24px, 390px);
+        margin: 0 auto;
+        padding: 3px 4px 3px 14px;
+        border-left: 1px solid var(--copper);
+        color: var(--cream);
+        font: 400 clamp(16px, 3.8vw, 20px)/1.45 Georgia, serif;
+      }
+      .love-caption__date {
+        display: block;
+        margin-bottom: 4px;
+        font: 600 11px/1.35 system-ui, sans-serif;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--muted);
       }
 
       .love-player {
@@ -251,23 +215,11 @@
         padding: 0 8px 5px;
         font: 12px/1.3 system-ui, sans-serif;
       }
-      .love-cover--original .love-player {
-        padding: 2px 7px 2px 3px;
-        gap: 5px;
-      }
-      .love-cover--original .love-player__toggle {
-        width: clamp(30px, calc(var(--frame-height) * .063), 40px);
-        height: clamp(30px, calc(var(--frame-height) * .063), 40px);
-      }
-      .love-cover--original .love-player__seek { height: 30px; }
-      .love-cover--original .love-player__bars { height: 23px; }
-
       .love-page--final {
         --voice-width: min(100%, 360px);
         justify-items: stretch;
-        align-content: stretch;
         width: min(100%, 420px);
-        min-height: min(100%, 440px);
+        margin: 0 auto;
         padding: clamp(9px, 2.3vw, 16px);
         border: 1px solid #9a6455;
         border-radius: 20px;
@@ -277,7 +229,7 @@
         box-shadow: inset 0 0 40px #1f080d44;
       }
       .love-finale {
-        min-height: 100%;
+        min-height: clamp(335px, 58vh, 445px);
         display: grid;
         justify-items: center;
         align-content: center;
@@ -307,50 +259,11 @@
         font-style: italic;
         line-height: 1.05;
       }
-      .love-finale > p { margin: 0; color: var(--muted); font-style: italic; }
       .love-finale .love-player { width: var(--voice-width); }
       .love-finale > .end { margin: 0; padding: 0; font-size: 1rem; }
-      .love-finale img { max-height: max(80px, calc(var(--frame-height) - 290px)); }
+      .love-finale img { max-height: 55vh; object-fit: contain; }
       .love-finale__signature { color: var(--gold); letter-spacing: .27em; font-size: 13px; }
 
-      .love-book__nav button {
-        border: 1px solid #9d6658;
-        background: #3b1a20;
-        border-radius: 999px;
-        min-width: 44px;
-        min-height: 42px;
-        padding: 0 13px;
-        white-space: nowrap;
-      }
-      .love-book__nav button:disabled { opacity: .45; cursor: default; }
-      .love-book__next:not(:disabled) { background: #e9c09a; color: #35151b; border-color: #e9c09a; }
-      .love-book__steps {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        max-width: 240px;
-      }
-      .love-book__steps i {
-        flex: 1 1 0;
-        height: 2px;
-        border-radius: 8px;
-        background: #95645f;
-      }
-      .love-book__steps .love-book__step-seen { background: #c28b77; }
-      .love-book__steps .love-book__step-current { flex-grow: 1.6; height: 4px; background: #ffdbb0; }
-      @media (max-width: 350px) {
-        .love-book__nav button { padding-inline: 9px; }
-        .love-book__steps { gap: 2px; }
-        .love-player__bars { gap: 1px; }
-      }
-      @media (max-height: 470px) {
-        .love-cover__hint { display: none; }
-        .love-finale { gap: 8px; padding: 10px; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .love-page[data-direction] { animation: none; }
-      }
     </style>
   </template>
 
@@ -456,9 +369,7 @@
     const visualContent = "img, picture, video, canvas, svg, .flip";
 
     function storyBlocks(container) {
-      const children = [...container.children].filter(node => !node.matches(layoutOnly));
-      // Some editions place a series of photos inside one gallery.
-      return children.flatMap(node => {
+      return [...container.children].filter(node => !node.matches(layoutOnly)).flatMap(node => {
         const items = [...node.children].filter(child => !child.matches(layoutOnly));
         const groupedPhotos = node.matches(".gallery, .photos, .photo-grid, [data-gallery]") ||
           (items.length >= 3 && items.every(item => item.matches("img, picture, figure")));
@@ -468,191 +379,157 @@
       });
     }
 
+    function artworkIn(block) {
+      return block.matches("img") ? block : block.querySelector("img");
+    }
+
+    function formatCover(artwork, openingTrack) {
+      const cover = element("div", "love-cover");
+      const art = element("div", "love-cover__art");
+      function sizeCover() {
+        if (!artwork.naturalHeight || !openingTrack) return;
+        const ratio = artwork.naturalWidth / artwork.naturalHeight;
+        if (ratio > .51 && ratio < .61) {
+          art.style.setProperty("--cover-ratio", ratio);
+          art.classList.add("love-cover__art--trimmed");
+        }
+      }
+      artwork.addEventListener("load", sizeCover, { once: true });
+      sizeCover();
+      art.append(artwork);
+      cover.append(art);
+      if (openingTrack) cover.append(voicePlayer(openingTrack, "Голосовое на обложке"));
+      return cover;
+    }
+
+    function formatFinale(finalTrack, finalText, finalArtwork) {
+      const finale = element("section", "love-page love-page--final");
+      const card = element("div", "love-finale");
+      const seal = element("div", "love-finale__seal", "♡");
+      seal.setAttribute("aria-hidden", "true");
+      card.append(seal, element("h1", "", "Для тебя"));
+      if (finalText) card.append(finalText);
+      if (finalArtwork) card.append(finalArtwork);
+      card.append(voicePlayer(finalTrack, "Голосовое для тебя"), element("span", "love-finale__signature", "K ♡ S"));
+      finale.append(card);
+      return finale;
+    }
+
+    function addCaption(page, caption) {
+      const line = element("p", "love-caption");
+      if (caption.date) line.append(element("span", "love-caption__date", caption.date));
+      line.append(document.createTextNode(caption.text));
+      page.append(line);
+    }
+
+    async function addCaptions(pages, captions) {
+      if (!captions.length) return;
+      const thumbnails = captions.map(caption => ({
+        ...caption, pixels: Uint8Array.from(atob(caption.thumbnail), byte => byte.charCodeAt(0))
+      }));
+
+      const size = 9;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) return;
+      const crops = [
+        [0, 0, 1, 1], [.06, .06, .88, .88], [.12, .12, .76, .76],
+        [.1, .16, .8, .68], [0, .13, 1, .74], [.1, 0, .8, 1]
+      ];
+      const images = await Promise.all(pages.map(async ({ page, artwork }) => {
+        try {
+          artwork.loading = "eager";
+          await artwork.decode();
+          return { page, artwork };
+        } catch {
+          return null;
+        }
+      }));
+      const matches = [];
+      for (const candidate of images.filter(Boolean)) {
+        const { page, artwork } = candidate;
+        for (const [left, top, width, height] of crops) {
+          context.clearRect(0, 0, size, size);
+          context.drawImage(artwork, left * artwork.naturalWidth, top * artwork.naturalHeight,
+            width * artwork.naturalWidth, height * artwork.naturalHeight, 0, 0, size, size);
+          const pixels = context.getImageData(0, 0, size, size).data;
+          for (const caption of thumbnails) {
+            let difference = 0;
+            for (let index = 0; index < caption.pixels.length; index += 3) {
+              const pixel = index / 3 * 4;
+              for (let color = 0; color < 3; color++) {
+                difference += Math.abs(pixels[pixel + color] - caption.pixels[index + color]);
+              }
+            }
+            const score = difference / caption.pixels.length + (left || top ? 4 : 0);
+            if (score <= 23) matches.push({ page, caption, score });
+          }
+        }
+      }
+
+      const usedPages = new Set();
+      const usedCaptions = new Set();
+      matches.sort((first, second) => first.score - second.score);
+      for (const { page, caption } of matches) {
+        if (usedPages.has(page) || usedCaptions.has(caption)) continue;
+        addCaption(page, caption);
+        usedPages.add(page);
+        usedCaptions.add(caption);
+      }
+    }
+
     function mountAlbum() {
+      const payload = document.querySelector("#love-captions");
+      const captions = payload ? JSON.parse(payload.textContent) : [];
       const container = document.querySelector("main") || document.body;
       const tracks = [...container.querySelectorAll("audio")];
       const blocks = storyBlocks(container);
-      const visualBlocks = blocks.filter(node => node.matches(visualContent) || node.querySelector(visualContent));
-      if (!visualBlocks.length || !tracks.length) return;
+      const artworkBlocks = blocks.filter(block => block.matches(visualContent) || block.querySelector(visualContent));
+      const coverBlock = artworkBlocks[0];
+      if (!coverBlock) return;
 
-      const cover = visualBlocks[0];
-      const lastVisual = visualBlocks.at(-1);
+      const coverArtwork = artworkIn(coverBlock);
+      const lastArtworkBlock = artworkBlocks.at(-1);
       const lastTrack = tracks.at(-1);
-      const standaloneEnding = !cover.contains(lastTrack) &&
-        Boolean(lastVisual.compareDocumentPosition(lastTrack) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const standaloneEnding = lastTrack && !coverBlock.contains(lastTrack) &&
+        Boolean(lastArtworkBlock.compareDocumentPosition(lastTrack) & Node.DOCUMENT_POSITION_FOLLOWING);
       const finalTrack = tracks.length > 1 || standaloneEnding ? lastTrack : null;
       const openingTrack = tracks[0] !== finalTrack ? tracks[0] : null;
-      const originalOverlay = cover.querySelector(".coverAudio, .cover-audio") ||
-        openingTrack?.closest(".coverAudio, .cover-audio");
-      const openingArtwork = cover.matches("img") ? cover : cover.querySelector("img");
-      const finalBlock = finalTrack && blocks.find(node => node.contains(finalTrack));
+      const finalBlock = finalTrack && blocks.find(block => block.contains(finalTrack));
+      const finalText = finalTrack && blocks.find(block => block.matches(".end, .final-text, [data-final-text]"));
+      const audioBlocks = new Set(blocks.filter(block => tracks.some(track => block.contains(track))));
+      const finalArtwork = finalBlock !== coverBlock && artworkBlocks.includes(finalBlock) ? finalBlock : null;
+      const album = element("main", "love-book");
+      const imagePages = [];
 
-      const placements = new Map(tracks.map(track => [
-        track,
-        blocks.find(node => node.contains(track))
-      ]));
-      const album = element("div", "love-book");
-      const header = element("header", "love-book__header");
-      const title = element("span", "love-book__title", "А помнишь…?");
-      const count = element("span", "love-book__count");
-      count.setAttribute("role", "status");
-      header.append(title, count);
+      if (coverArtwork) album.append(formatCover(coverArtwork, openingTrack));
+      else album.append(coverBlock);
 
-      const viewport = element("div", "love-book__viewport");
-      const nav = element("nav", "love-book__nav");
-      nav.setAttribute("aria-label", "Перелистывание");
-      const back = element("button", "love-book__back", "‹ Назад");
-      back.type = "button";
-      const next = element("button", "love-book__next", "Дальше ›");
-      next.type = "button";
-      const steps = element("div", "love-book__steps");
-      steps.setAttribute("aria-hidden", "true");
-      nav.append(back, steps, next);
-      album.append(header, viewport, nav);
-
-      const players = new Map(tracks.map(track => [
-        track, voicePlayer(track, track === finalTrack ? "Голосовое в финале" : "Голосовое сообщение")
-      ]));
-      originalOverlay?.remove();
-
-      const opening = element("div", "love-page love-page--cover");
-      const coverArtwork = element("div", "love-cover");
-      coverArtwork.append(cover);
-      if (openingArtwork) {
-        const resizeCover = () => {
-          if (!openingArtwork.naturalHeight) return;
-          const ratio = openingArtwork.naturalWidth / openingArtwork.naturalHeight;
-          coverArtwork.style.setProperty("--cover-ratio", ratio);
-          if (openingTrack && ratio > .51 && ratio < .61 &&
-            (originalOverlay || visualBlocks.length > 4)) {
-            coverArtwork.classList.add("love-cover--original");
-            if (!coverArtwork.querySelector(".love-cover__hint")) {
-              const hint = element("span", "love-cover__hint", "Листай дальше ♡");
-              hint.setAttribute("aria-hidden", "true");
-              coverArtwork.append(hint);
-            }
-          }
-        };
-        openingArtwork.addEventListener("load", resizeCover, { once: true });
-        resizeCover();
-      }
-      if (openingTrack) coverArtwork.append(players.get(openingTrack));
-      opening.append(coverArtwork);
-
-      const pages = [opening];
-      const framesByBlock = new Map([[cover, opening]]);
-      const finalText = finalTrack && blocks.find(node => node.matches(".end, .final-text, [data-final-text]"));
       for (const block of blocks) {
-        const isAudioHolder = [...placements.values()].includes(block);
-        const hasVisual = visualBlocks.includes(block);
-        if (block === cover || block === finalText || (isAudioHolder && !hasVisual)) continue;
-        if (!hasVisual && !block.textContent.trim()) continue;
-        if (block.matches(".hint, .swipe-hint, .scroll-hint")) {
-          if (!/листай вниз/i.test(block.textContent)) pages.at(-1).append(block);
-          continue;
-        }
+        if (block === coverBlock || block === finalText || block === finalArtwork) continue;
+        const visual = artworkBlocks.includes(block);
+        if (!visual && (audioBlocks.has(block) || !block.textContent.trim() ||
+          block.matches(".hint, .swipe-hint, .scroll-hint") ||
+          /^листай вниз[\s♡♥!↓]*$/i.test(block.textContent.trim()))) continue;
         const page = element("div", "love-page");
-        framesByBlock.set(block, page);
         page.append(block);
-        pages.push(page);
+        album.append(page);
+        const artwork = visual && artworkIn(block);
+        if (artwork && !block.querySelector(".flip") && !block.matches(".flip")) imagePages.push({ page, artwork });
       }
-
-      for (const track of tracks) {
-        if (track === openingTrack || track === finalTrack) continue;
-        const holder = placements.get(track);
-        const previous = blocks.slice(0, blocks.indexOf(holder)).reverse().find(block => framesByBlock.has(block));
-        const page = framesByBlock.get(holder) || framesByBlock.get(previous) || opening;
-        page.classList.add("love-page--audio");
-        page.append(players.get(track));
-      }
-
-      if (finalTrack) {
-        const finalPage = element("div", "love-page love-page--final");
-        const card = element("div", "love-finale");
-        const seal = element("div", "love-finale__seal", "♡");
-        seal.setAttribute("aria-hidden", "true");
-        const heading = element("h1", "", "Для тебя");
-        card.append(seal, heading);
-        if (finalText) card.append(finalText);
-        const earlierPage = framesByBlock.get(finalBlock);
-        if (earlierPage && finalBlock !== cover && visualBlocks.includes(finalBlock)) {
-          pages.splice(pages.indexOf(earlierPage), 1);
-          card.append(finalBlock);
-        }
-        const note = element("p", "", "Последнее голосовое");
-        card.append(note, players.get(finalTrack), element("span", "love-finale__signature", "K ♡ S"));
-        finalPage.append(card);
-        pages.push(finalPage);
-      }
-
-      for (const page of pages) {
-        page.setAttribute("role", "group");
-        steps.append(element("i"));
-      }
-
-      let current = -1;
-      function show(index, moveFocus = false) {
-        if (index < 0 || index >= pages.length || index === current) return;
-        viewport.querySelectorAll("audio").forEach(audio => audio.pause());
-        const page = pages[index];
-        const focusedNav = document.activeElement;
-        if (current !== -1) page.dataset.direction = index < current ? "back" : "forward";
-        current = index;
-        viewport.replaceChildren(page);
-        page.scrollTop = 0;
-        page.tabIndex = -1;
-        count.textContent = (index + 1) + " / " + pages.length;
-        count.setAttribute("aria-label", "Кадр " + (index + 1) + " из " + pages.length);
-        back.disabled = index === 0;
-        next.disabled = index === pages.length - 1;
-        [...steps.children].forEach((step, position) => {
-          step.classList.toggle("love-book__step-seen", position < index);
-          step.classList.toggle("love-book__step-current", position === index);
-        });
-        if (moveFocus || (focusedNav === next && next.disabled) || (focusedNav === back && back.disabled)) {
-          page.focus({ preventScroll: true });
-        }
-      }
-
-      back.addEventListener("click", () => show(current - 1));
-      next.addEventListener("click", () => show(current + 1));
-      document.addEventListener("keydown", event => {
-        if (event.altKey || event.ctrlKey || event.metaKey ||
-          event.target.closest("input, textarea, select, [contenteditable]")) return;
-        const destination = {
-          ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: pages.length - 1
-        }[event.key];
-        if (destination === undefined) return;
-        event.preventDefault();
-        show(destination, true);
-      });
-
-      let start;
-      viewport.addEventListener("touchstart", event => {
-        if (event.touches.length !== 1 || event.target.closest(".love-player")) {
-          start = undefined;
-          return;
-        }
-        const touch = event.touches[0];
-        start = { x: touch.clientX, y: touch.clientY };
-      }, { passive: true });
-      viewport.addEventListener("touchcancel", () => { start = undefined; }, { passive: true });
-      viewport.addEventListener("touchend", event => {
-        if (!start) return;
-        const touch = event.changedTouches[0];
-        const dx = touch.clientX - start.x;
-        const dy = touch.clientY - start.y;
-        start = undefined;
-        if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.35) show(current + (dx > 0 ? -1 : 1));
-      }, { passive: true });
+      if (finalTrack) album.append(formatFinale(finalTrack, finalText, finalArtwork));
 
       document.head.append(document.querySelector("#love-album-theme"));
       document.body.classList.add("love-album");
       document.body.replaceChildren(album);
-      new ResizeObserver(() => {
-        viewport.style.setProperty("--frame-height", viewport.clientHeight + "px");
-      }).observe(viewport);
-      show(0);
+      const players = [...album.querySelectorAll("audio")];
+      for (const audio of players) {
+        audio.addEventListener("play", () => {
+          players.filter(other => other !== audio).forEach(other => other.pause());
+        });
+      }
+      addCaptions(imagePages, captions).catch(error => console.warn("Не удалось добавить подписи к фото.", error));
     }
 
     document.addEventListener("DOMContentLoaded", mountAlbum, { once: true });
@@ -662,6 +539,16 @@
     const salt = "rDDxvX6Yio9kJlK4p8iLEQ==";
     const iv = "eJzLnlEVxvn6dAAA";
     const iterations = 1000000;
+    const sealedCaptions = [
+      {
+        "nonce": "4p7WQTOOpj0IcSaV",
+        "data": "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"
+      },
+      {
+        "nonce": "91pj9SMNtdQuk6r/",
+        "data": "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"
+      }
+    ];
     const form = document.querySelector("#form");
     const pw = document.querySelector("#pw");
     const btn = document.querySelector("#btn");
@@ -686,17 +573,40 @@
       return Uint8Array.from(atob(text), character => character.charCodeAt(0));
     }
 
-    function renderGift(html) {
+    async function readCaptions(html) {
+      // These captions are sealed with keys derived from the embedded recordings.
+      // The audio bytes are available only after unlocking the gift.
+      const recordings = html.matchAll(/data:(?:audio\/[^;,]+|application\/octet-stream);base64,([A-Za-z0-9+/=]+)/g);
+      for (const [, recording] of recordings) {
+        const digest = await crypto.subtle.digest("SHA-256", decode(recording));
+        const key = await crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["decrypt"]);
+        for (const { nonce, data } of sealedCaptions) {
+          try {
+            const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: decode(nonce) }, key, decode(data));
+            return new TextDecoder().decode(plain);
+          } catch (error) {
+            if (error.name !== "OperationError") throw error;
+          }
+        }
+      }
+      return "[]";
+    }
+
+    async function renderGift(html) {
       const style = document.querySelector("#album-style").innerHTML;
       const script = document.createElement("script");
       script.textContent = document.querySelector("#album-script").textContent;
+      const captions = document.createElement("script");
+      captions.type = "application/json";
+      captions.id = "love-captions";
+      captions.textContent = (await readCaptions(html)).replaceAll("<", "\\u003c");
       const frame = document.createElement("iframe");
       frame.title = "А помнишь…?";
       frame.setAttribute("sandbox", "allow-scripts");
       // The presentation runs inside the existing sandbox after the original story builds its DOM.
       const end = html.lastIndexOf("</body>");
-      frame.srcdoc = end < 0 ? html + style + script.outerHTML
-        : html.slice(0, end) + style + script.outerHTML + html.slice(end);
+      const presentation = style + captions.outerHTML + script.outerHTML;
+      frame.srcdoc = end < 0 ? html + presentation : html.slice(0, end) + presentation + html.slice(end);
       document.body.replaceChildren(frame);
     }
 
@@ -715,7 +625,7 @@
         );
         const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: decode(iv) }, key, await loadGift());
         pw.value = "";
-        renderGift(new TextDecoder().decode(plain));
+        await renderGift(new TextDecoder().decode(plain));
       } catch (error) {
         msg.textContent = error.message === "context" ? "Открой сайт через HTTPS или в браузере."
           : error.message === "download" ? "Не удалось загрузить подарок. Попробуй ещё раз."
