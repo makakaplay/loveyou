@@ -1,1 +1,728 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>А помнишь…?</title><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#632b36,#240c11 75%);color:#f3dcc3;font-family:Georgia,serif}main{width:min(90%,400px);text-align:center;padding:32px 22px}h1{font-size:42px;font-weight:400;font-style:italic}p{line-height:1.6}input,button{width:100%;padding:16px;border-radius:12px;font:inherit;margin-top:12px}input{background:#39171e;color:#fff;border:1px solid #aa8074;text-align:center}button{background:#e8cdb5;color:#35151c;border:0}button:disabled{opacity:.6}#msg{min-height:3em;font-size:14px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style><main><div style="font-size:56px">♡</div><h1>А помнишь…?</h1><p>Маленькая история только для нас двоих.</p><form id="form"><input id="pw" type="password" placeholder="Наш секретный пароль" aria-label="Пароль" autocomplete="off" required><button id="btn">Открыть ♡</button></form><p id="msg" role="status"></p><p>K ♡ S</p></main><script>const salt="rDDxvX6Yio9kJlK4p8iLEQ==",iv="eJzLnlEVxvn6dAAA",iterations=1000000;async function loadGift(){const chunks=await Promise.all(Array.from({length:12},async(_,i)=>{const r=await fetch('./gift/'+String(i).padStart(2,'0')+'.enc');if(!r.ok)throw Error('download');return new Uint8Array(await r.arrayBuffer())}));const all=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));let pos=0;for(const c of chunks){all.set(c,pos);pos+=c.length}return all}function decode(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}const form=document.querySelector('#form'),pw=document.querySelector('#pw'),btn=document.querySelector('#btn'),msg=document.querySelector('#msg');form.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;msg.textContent='Открываем…';try{if(!crypto.subtle)throw new Error('context');const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.value),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:decode(salt),iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(iv)},key,await loadGift());pw.value='';const f=document.createElement('iframe');f.title='А помнишь…?';f.setAttribute('sandbox','allow-scripts');f.srcdoc=new TextDecoder().decode(plain);document.body.replaceChildren(f)}catch(err){msg.textContent=err.message==='context'?'Открой сайт через HTTPS или в браузере.':err.message==='download'?'Не удалось загрузить подарок. Попробуй ещё раз.':'Неверный пароль или повреждённый файл.';btn.disabled=false}});</script></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>А помнишь…?</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 20%, #632b36, #240c11 75%);
+      color: #f3dcc3;
+      font-family: Georgia, serif;
+    }
+    main { width: min(90%, 400px); text-align: center; padding: 32px 22px; }
+    h1 { font-size: 42px; font-weight: 400; font-style: italic; }
+    p { line-height: 1.6; }
+    input, button { width: 100%; padding: 16px; border-radius: 12px; font: inherit; margin-top: 12px; }
+    input { background: #39171e; color: #fff; border: 1px solid #aa8074; text-align: center; }
+    button { background: #e8cdb5; color: #35151c; border: 0; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #msg { min-height: 3em; font-size: 14px; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="font-size:56px" aria-hidden="true">♡</div>
+    <h1>А помнишь…?</h1>
+    <p>Маленькая история только для нас двоих.</p>
+    <form id="form">
+      <input id="pw" type="password" placeholder="Наш секретный пароль" aria-label="Пароль" autocomplete="off" required>
+      <button id="btn">Открыть ♡</button>
+    </form>
+    <p id="msg" role="status"></p>
+    <p>K ♡ S</p>
+  </main>
+
+  <template id="album-style">
+    <style id="love-album-theme">
+      html:has(body.love-album) { color-scheme: dark; }
+      body.love-album {
+        --cream: #f9e3ca;
+        --muted: #dcaa98;
+        --gold: #efbd8b;
+        --copper: #a56d5b;
+        margin: 0;
+        color: var(--cream);
+        background:
+          radial-gradient(ellipse at 50% 8%, #55252c 0%, transparent 58%),
+          radial-gradient(ellipse at 50% 100%, #301315, #1d0c10 72%);
+        font-family: Georgia, serif;
+      }
+      .love-album *, .love-album *::before, .love-album *::after { box-sizing: border-box; }
+      .love-album button { font: inherit; color: inherit; cursor: pointer; }
+      .love-album :focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+
+      .love-book {
+        width: min(100%, 560px);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 270px;
+        margin-inline: auto;
+        padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+          max(9px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: clamp(6px, 1.6vh, 15px);
+      }
+      .love-book__header, .love-book__nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .love-book__title { font-size: clamp(18px, 4vw, 23px); font-style: italic; }
+      .love-book__count, .love-player__time {
+        font: 500 11px/1.2 system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      .love-book__count { min-width: 46px; text-align: right; letter-spacing: .09em; }
+
+      .love-book__viewport {
+        --frame-height: 70vh;
+        min-width: 0;
+        min-height: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        perspective: 1300px;
+        touch-action: pan-y pinch-zoom;
+      }
+      .love-page {
+        width: 100%;
+        max-height: 100%;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 8px;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      .love-page > * { min-width: 0; max-width: 100%; }
+      .love-page[data-direction] {
+        animation: love-turn .48s cubic-bezier(.2, .75, .25, 1) both;
+        transform-origin: left center;
+      }
+      .love-page[data-direction="back"] { --turn-x: -9%; --turn-angle: -10deg; transform-origin: right center; }
+      @keyframes love-turn {
+        from { opacity: .15; transform: translateX(var(--turn-x, 9%)) rotateY(var(--turn-angle, 10deg)) scale(.975); }
+        to { opacity: 1; transform: translateX(0) rotateY(0) scale(1); }
+      }
+      .love-page > :is(section, article, figure, div) { margin: 0; }
+      .love-page img {
+        display: block;
+        max-width: 100%;
+        max-height: var(--frame-height);
+        object-fit: contain;
+        border-radius: 12px;
+      }
+      .love-page > img, .love-page > :is(section, article, figure, div) > img {
+        width: auto;
+        height: auto;
+        margin-inline: auto;
+      }
+      .love-page .flip img { margin-inline: auto; width: 100%; }
+      .love-page--audio img { max-height: max(100px, calc(var(--frame-height) - 78px)); }
+
+      .love-cover {
+        position: relative;
+        isolation: isolate;
+        width: min(100%, calc(var(--frame-height) * var(--cover-ratio, .5625)));
+        margin: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #31171c;
+      }
+      .love-cover > :is(section, article, figure, div) { margin: 0; }
+      .love-cover img { width: 100%; height: auto; max-height: none; }
+      .love-cover .love-player {
+        position: absolute;
+        bottom: 8%;
+        left: 8%;
+        width: 84%;
+      }
+      .love-cover--original .love-player { top: 61.2%; bottom: auto; left: 10%; width: 80%; }
+      .love-cover__hint {
+        position: absolute;
+        inset: 72.7% 18.5% auto;
+        min-height: 10.1%;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        clip-path: polygon(3% 15%, 11% 8%, 25% 7%, 53% 4%, 76% 7%, 93% 3%, 97% 13%,
+          100% 47%, 96% 79%, 91% 87%, 72% 91%, 43% 92%, 18% 98%, 5% 90%, 2% 73%, 0 42%);
+        background:
+          repeating-linear-gradient(10deg, #6b3a1710 0 1px, transparent 1px 5px),
+          radial-gradient(ellipse at 45% 28%, #e8cbaa, #c79976);
+        color: #4a211e;
+        font-size: clamp(11px, 3.8vw, 17px);
+        font-style: italic;
+        text-align: center;
+        transform: rotate(-1deg);
+      }
+
+      .love-player {
+        width: min(100%, 360px);
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: clamp(5px, 1.6vw, 10px);
+        padding: 4px 10px 4px 5px;
+        border: 1px solid #bc88739c;
+        border-radius: 999px;
+        background: linear-gradient(120deg, #552c29, #36191e);
+        box-shadow: inset 0 1px #ffcfaa24, 0 5px 16px #0f050877;
+      }
+      .love-player > audio { display: none; }
+      .love-player__toggle {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #ffe2b9, #cf966e);
+        box-shadow: 0 2px 6px #16090b77;
+      }
+      .love-player__toggle::before {
+        content: "";
+        width: 0;
+        height: 0;
+        border-block: 6px solid transparent;
+        border-left: 9px solid #3c181b;
+        margin-left: 2px;
+      }
+      .love-player[data-playing] .love-player__toggle::before {
+        width: 10px;
+        height: 12px;
+        margin: 0;
+        border: solid #3c181b;
+        border-width: 0 3px;
+      }
+      .love-player__time {
+        color: var(--cream);
+        text-align: right;
+        line-height: 1.1;
+      }
+      .love-player__time span { display: block; }
+      .love-player__time span + span { margin-top: 3px; color: var(--muted); }
+      .love-player__track { display: grid; align-items: center; min-width: 0; }
+      .love-player__bars {
+        grid-area: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2px;
+        height: 28px;
+      }
+      .love-player__bars i {
+        flex: 1 1 0;
+        max-width: 3px;
+        height: var(--bar-height);
+        border-radius: 5px;
+        background: #a57265;
+      }
+      .love-player__bars i.love-player__heard { background: #ffd29d; }
+      .love-player__seek {
+        grid-area: 1 / 1;
+        z-index: 1;
+        margin: 0;
+        width: 100%;
+        height: 36px;
+        opacity: 0;
+        cursor: pointer;
+        touch-action: pan-y;
+      }
+      .love-player__track:focus-within .love-player__bars {
+        outline: 2px solid var(--cream);
+        outline-offset: 2px;
+        border-radius: 3px;
+      }
+      .love-player__status:not(:empty) {
+        grid-column: 1 / -1;
+        padding: 0 8px 5px;
+        font: 12px/1.3 system-ui, sans-serif;
+      }
+      .love-cover--original .love-player {
+        padding: 2px 7px 2px 3px;
+        gap: 5px;
+      }
+      .love-cover--original .love-player__toggle {
+        width: clamp(30px, calc(var(--frame-height) * .063), 40px);
+        height: clamp(30px, calc(var(--frame-height) * .063), 40px);
+      }
+      .love-cover--original .love-player__seek { height: 30px; }
+      .love-cover--original .love-player__bars { height: 23px; }
+
+      .love-page--final {
+        --voice-width: min(100%, 360px);
+        justify-items: stretch;
+        align-content: stretch;
+        width: min(100%, 420px);
+        min-height: min(100%, 440px);
+        padding: clamp(9px, 2.3vw, 16px);
+        border: 1px solid #9a6455;
+        border-radius: 20px;
+        background:
+          radial-gradient(ellipse at 50% 14%, #a34a4559, transparent 62%),
+          linear-gradient(150deg, #59282e, #35161d 82%);
+        box-shadow: inset 0 0 40px #1f080d44;
+      }
+      .love-finale {
+        min-height: 100%;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: clamp(9px, 2.35vh, 22px);
+        padding: clamp(12px, 5vw, 32px);
+        border: 1px solid #cb937357;
+        border-radius: 12px;
+        text-align: center;
+      }
+      .love-finale__seal {
+        display: grid;
+        place-items: center;
+        width: clamp(54px, 10vh, 85px);
+        aspect-ratio: 1;
+        border: 1px solid #c47d68;
+        border-radius: 50%;
+        color: #ffdab1;
+        background: radial-gradient(circle at 34% 26%, #ad5a55, #71323a 58%, #441d29);
+        box-shadow: inset 0 0 0 4px #a0544f80, 0 7px 16px #17080b66;
+        font-size: clamp(27px, 6vh, 43px);
+        line-height: 1;
+      }
+      .love-finale h1 {
+        margin: 0;
+        font-size: clamp(35px, 8vw, 60px);
+        font-weight: 400;
+        font-style: italic;
+        line-height: 1.05;
+      }
+      .love-finale > p { margin: 0; color: var(--muted); font-style: italic; }
+      .love-finale .love-player { width: var(--voice-width); }
+      .love-finale > .end { margin: 0; padding: 0; font-size: 1rem; }
+      .love-finale img { max-height: max(80px, calc(var(--frame-height) - 290px)); }
+      .love-finale__signature { color: var(--gold); letter-spacing: .27em; font-size: 13px; }
+
+      .love-book__nav button {
+        border: 1px solid #9d6658;
+        background: #3b1a20;
+        border-radius: 999px;
+        min-width: 44px;
+        min-height: 42px;
+        padding: 0 13px;
+        white-space: nowrap;
+      }
+      .love-book__nav button:disabled { opacity: .45; cursor: default; }
+      .love-book__next:not(:disabled) { background: #e9c09a; color: #35151b; border-color: #e9c09a; }
+      .love-book__steps {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        max-width: 240px;
+      }
+      .love-book__steps i {
+        flex: 1 1 0;
+        height: 2px;
+        border-radius: 8px;
+        background: #95645f;
+      }
+      .love-book__steps .love-book__step-seen { background: #c28b77; }
+      .love-book__steps .love-book__step-current { flex-grow: 1.6; height: 4px; background: #ffdbb0; }
+      @media (max-width: 350px) {
+        .love-book__nav button { padding-inline: 9px; }
+        .love-book__steps { gap: 2px; }
+        .love-player__bars { gap: 1px; }
+      }
+      @media (max-height: 470px) {
+        .love-cover__hint { display: none; }
+        .love-finale { gap: 8px; padding: 10px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .love-page[data-direction] { animation: none; }
+      }
+    </style>
+  </template>
+
+  <script type="text/plain" id="album-script">
+    function element(tag, className, label) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (label) node.textContent = label;
+      return node;
+    }
+
+    function clock(seconds) {
+      const whole = Math.max(0, Math.floor(seconds || 0));
+      return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+    }
+
+    function voicePlayer(audio, name) {
+      if (!audio) return null;
+      audio.controls = false;
+      audio.autoplay = false;
+      audio.loop = false;
+      audio.preload = "metadata";
+      audio.pause();
+
+      const player = element("div", "love-player");
+      player.setAttribute("role", "group");
+      player.setAttribute("aria-label", name);
+      const toggle = element("button", "love-player__toggle");
+      toggle.type = "button";
+      const track = element("div", "love-player__track");
+      const bars = element("div", "love-player__bars");
+      bars.setAttribute("aria-hidden", "true");
+      const heights = [16, 29, 22, 38, 58, 41, 69, 88, 52, 74, 95, 55, 37, 76, 62, 90, 51, 35, 57, 78, 47, 66, 49, 83, 55, 31, 58, 42, 30, 50, 37, 20, 33, 14];
+      const marks = heights.map(height => {
+        const bar = element("i");
+        bar.style.setProperty("--bar-height", height + "%");
+        bars.append(bar);
+        return bar;
+      });
+      const seek = element("input", "love-player__seek");
+      seek.type = "range";
+      seek.min = "0";
+      seek.max = "1000";
+      seek.value = "0";
+      seek.disabled = true;
+      seek.setAttribute("aria-label", "Позиция голосового сообщения");
+      track.append(bars, seek);
+      const elapsed = element("span", "", "0:00");
+      const duration = element("span", "", "–:––");
+      const times = element("div", "love-player__time");
+      times.append(elapsed, duration);
+      const status = element("span", "love-player__status");
+      status.setAttribute("role", "status");
+      player.append(toggle, track, times, status, audio);
+
+      function updateTime() {
+        const ready = Number.isFinite(audio.duration) && audio.duration > 0;
+        const progress = ready ? Math.min(audio.currentTime / audio.duration, 1) : 0;
+        seek.disabled = !ready;
+        seek.value = String(Math.round(progress * 1000));
+        elapsed.textContent = clock(audio.currentTime);
+        duration.textContent = ready ? clock(audio.duration) : "–:––";
+        seek.setAttribute("aria-valuetext", elapsed.textContent + " из " + duration.textContent);
+        marks.forEach((bar, index) => {
+          bar.classList.toggle("love-player__heard", index + 0.5 <= progress * marks.length);
+        });
+      }
+
+      function updateButton() {
+        const playing = !audio.paused && !audio.ended;
+        player.toggleAttribute("data-playing", playing);
+        toggle.setAttribute("aria-label", playing ? "Поставить голосовое на паузу" : "Воспроизвести голосовое");
+      }
+
+      toggle.addEventListener("click", async () => {
+        status.textContent = "";
+        if (!audio.paused) {
+          audio.pause();
+          return;
+        }
+        try {
+          if (audio.ended) audio.currentTime = 0;
+          await audio.play();
+        } catch (error) {
+          if (error.name !== "AbortError") status.textContent = "Не удалось воспроизвести запись.";
+        }
+      });
+      seek.addEventListener("input", () => {
+        audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+        updateTime();
+      });
+      for (const event of ["loadedmetadata", "durationchange", "timeupdate", "seeked"]) {
+        audio.addEventListener(event, updateTime);
+      }
+      for (const event of ["play", "pause", "ended"]) audio.addEventListener(event, updateButton);
+      audio.addEventListener("error", () => { status.textContent = "Не удалось загрузить запись."; });
+      updateButton();
+      updateTime();
+      return player;
+    }
+
+    const layoutOnly = "script, style, link, template, [hidden]";
+    const visualContent = "img, picture, video, canvas, svg, .flip";
+
+    function storyBlocks(container) {
+      const children = [...container.children].filter(node => !node.matches(layoutOnly));
+      // Some editions place a series of photos inside one gallery.
+      return children.flatMap(node => {
+        const items = [...node.children].filter(child => !child.matches(layoutOnly));
+        const groupedPhotos = node.matches(".gallery, .photos, .photo-grid, [data-gallery]") ||
+          (items.length >= 3 && items.every(item => item.matches("img, picture, figure")));
+        if (!groupedPhotos || items.length < 2) return [node];
+        return items.every(item => item.matches(visualContent) || item.querySelector(visualContent))
+          ? items : [node];
+      });
+    }
+
+    function mountAlbum() {
+      const container = document.querySelector("main") || document.body;
+      const tracks = [...container.querySelectorAll("audio")];
+      const blocks = storyBlocks(container);
+      const visualBlocks = blocks.filter(node => node.matches(visualContent) || node.querySelector(visualContent));
+      if (!visualBlocks.length || !tracks.length) return;
+
+      const cover = visualBlocks[0];
+      const lastVisual = visualBlocks.at(-1);
+      const lastTrack = tracks.at(-1);
+      const standaloneEnding = !cover.contains(lastTrack) &&
+        Boolean(lastVisual.compareDocumentPosition(lastTrack) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const finalTrack = tracks.length > 1 || standaloneEnding ? lastTrack : null;
+      const openingTrack = tracks[0] !== finalTrack ? tracks[0] : null;
+      const originalOverlay = cover.querySelector(".coverAudio, .cover-audio") ||
+        openingTrack?.closest(".coverAudio, .cover-audio");
+      const openingArtwork = cover.matches("img") ? cover : cover.querySelector("img");
+      const finalBlock = finalTrack && blocks.find(node => node.contains(finalTrack));
+
+      const placements = new Map(tracks.map(track => [
+        track,
+        blocks.find(node => node.contains(track))
+      ]));
+      const album = element("div", "love-book");
+      const header = element("header", "love-book__header");
+      const title = element("span", "love-book__title", "А помнишь…?");
+      const count = element("span", "love-book__count");
+      count.setAttribute("role", "status");
+      header.append(title, count);
+
+      const viewport = element("div", "love-book__viewport");
+      const nav = element("nav", "love-book__nav");
+      nav.setAttribute("aria-label", "Перелистывание");
+      const back = element("button", "love-book__back", "‹ Назад");
+      back.type = "button";
+      const next = element("button", "love-book__next", "Дальше ›");
+      next.type = "button";
+      const steps = element("div", "love-book__steps");
+      steps.setAttribute("aria-hidden", "true");
+      nav.append(back, steps, next);
+      album.append(header, viewport, nav);
+
+      const players = new Map(tracks.map(track => [
+        track, voicePlayer(track, track === finalTrack ? "Голосовое в финале" : "Голосовое сообщение")
+      ]));
+      originalOverlay?.remove();
+
+      const opening = element("div", "love-page love-page--cover");
+      const coverArtwork = element("div", "love-cover");
+      coverArtwork.append(cover);
+      if (openingArtwork) {
+        const resizeCover = () => {
+          if (!openingArtwork.naturalHeight) return;
+          const ratio = openingArtwork.naturalWidth / openingArtwork.naturalHeight;
+          coverArtwork.style.setProperty("--cover-ratio", ratio);
+          if (openingTrack && ratio > .51 && ratio < .61 &&
+            (originalOverlay || visualBlocks.length > 4)) {
+            coverArtwork.classList.add("love-cover--original");
+            if (!coverArtwork.querySelector(".love-cover__hint")) {
+              const hint = element("span", "love-cover__hint", "Листай дальше ♡");
+              hint.setAttribute("aria-hidden", "true");
+              coverArtwork.append(hint);
+            }
+          }
+        };
+        openingArtwork.addEventListener("load", resizeCover, { once: true });
+        resizeCover();
+      }
+      if (openingTrack) coverArtwork.append(players.get(openingTrack));
+      opening.append(coverArtwork);
+
+      const pages = [opening];
+      const framesByBlock = new Map([[cover, opening]]);
+      const finalText = finalTrack && blocks.find(node => node.matches(".end, .final-text, [data-final-text]"));
+      for (const block of blocks) {
+        const isAudioHolder = [...placements.values()].includes(block);
+        const hasVisual = visualBlocks.includes(block);
+        if (block === cover || block === finalText || (isAudioHolder && !hasVisual)) continue;
+        if (!hasVisual && !block.textContent.trim()) continue;
+        if (block.matches(".hint, .swipe-hint, .scroll-hint")) {
+          if (!/листай вниз/i.test(block.textContent)) pages.at(-1).append(block);
+          continue;
+        }
+        const page = element("div", "love-page");
+        framesByBlock.set(block, page);
+        page.append(block);
+        pages.push(page);
+      }
+
+      for (const track of tracks) {
+        if (track === openingTrack || track === finalTrack) continue;
+        const holder = placements.get(track);
+        const previous = blocks.slice(0, blocks.indexOf(holder)).reverse().find(block => framesByBlock.has(block));
+        const page = framesByBlock.get(holder) || framesByBlock.get(previous) || opening;
+        page.classList.add("love-page--audio");
+        page.append(players.get(track));
+      }
+
+      if (finalTrack) {
+        const finalPage = element("div", "love-page love-page--final");
+        const card = element("div", "love-finale");
+        const seal = element("div", "love-finale__seal", "♡");
+        seal.setAttribute("aria-hidden", "true");
+        const heading = element("h1", "", "Для тебя");
+        card.append(seal, heading);
+        if (finalText) card.append(finalText);
+        const earlierPage = framesByBlock.get(finalBlock);
+        if (earlierPage && finalBlock !== cover && visualBlocks.includes(finalBlock)) {
+          pages.splice(pages.indexOf(earlierPage), 1);
+          card.append(finalBlock);
+        }
+        const note = element("p", "", "Последнее голосовое");
+        card.append(note, players.get(finalTrack), element("span", "love-finale__signature", "K ♡ S"));
+        finalPage.append(card);
+        pages.push(finalPage);
+      }
+
+      for (const page of pages) {
+        page.setAttribute("role", "group");
+        steps.append(element("i"));
+      }
+
+      let current = -1;
+      function show(index, moveFocus = false) {
+        if (index < 0 || index >= pages.length || index === current) return;
+        viewport.querySelectorAll("audio").forEach(audio => audio.pause());
+        const page = pages[index];
+        const focusedNav = document.activeElement;
+        if (current !== -1) page.dataset.direction = index < current ? "back" : "forward";
+        current = index;
+        viewport.replaceChildren(page);
+        page.scrollTop = 0;
+        page.tabIndex = -1;
+        count.textContent = (index + 1) + " / " + pages.length;
+        count.setAttribute("aria-label", "Кадр " + (index + 1) + " из " + pages.length);
+        back.disabled = index === 0;
+        next.disabled = index === pages.length - 1;
+        [...steps.children].forEach((step, position) => {
+          step.classList.toggle("love-book__step-seen", position < index);
+          step.classList.toggle("love-book__step-current", position === index);
+        });
+        if (moveFocus || (focusedNav === next && next.disabled) || (focusedNav === back && back.disabled)) {
+          page.focus({ preventScroll: true });
+        }
+      }
+
+      back.addEventListener("click", () => show(current - 1));
+      next.addEventListener("click", () => show(current + 1));
+      document.addEventListener("keydown", event => {
+        if (event.altKey || event.ctrlKey || event.metaKey ||
+          event.target.closest("input, textarea, select, [contenteditable]")) return;
+        const destination = {
+          ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: pages.length - 1
+        }[event.key];
+        if (destination === undefined) return;
+        event.preventDefault();
+        show(destination, true);
+      });
+
+      let start;
+      viewport.addEventListener("touchstart", event => {
+        if (event.touches.length !== 1 || event.target.closest(".love-player")) {
+          start = undefined;
+          return;
+        }
+        const touch = event.touches[0];
+        start = { x: touch.clientX, y: touch.clientY };
+      }, { passive: true });
+      viewport.addEventListener("touchcancel", () => { start = undefined; }, { passive: true });
+      viewport.addEventListener("touchend", event => {
+        if (!start) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        start = undefined;
+        if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.35) show(current + (dx > 0 ? -1 : 1));
+      }, { passive: true });
+
+      document.head.append(document.querySelector("#love-album-theme"));
+      document.body.classList.add("love-album");
+      document.body.replaceChildren(album);
+      new ResizeObserver(() => {
+        viewport.style.setProperty("--frame-height", viewport.clientHeight + "px");
+      }).observe(viewport);
+      show(0);
+    }
+
+    document.addEventListener("DOMContentLoaded", mountAlbum, { once: true });
+  </script>
+
+  <script>
+    const salt = "rDDxvX6Yio9kJlK4p8iLEQ==";
+    const iv = "eJzLnlEVxvn6dAAA";
+    const iterations = 1000000;
+    const form = document.querySelector("#form");
+    const pw = document.querySelector("#pw");
+    const btn = document.querySelector("#btn");
+    const msg = document.querySelector("#msg");
+
+    async function loadGift() {
+      const chunks = await Promise.all(Array.from({ length: 12 }, async (_, index) => {
+        const response = await fetch("./gift/" + String(index).padStart(2, "0") + ".enc");
+        if (!response.ok) throw new Error("download");
+        return new Uint8Array(await response.arrayBuffer());
+      }));
+      const result = new Uint8Array(chunks.reduce((size, chunk) => size + chunk.length, 0));
+      let offset = 0;
+      for (const chunk of chunks) {
+        result.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return result;
+    }
+
+    function decode(text) {
+      return Uint8Array.from(atob(text), character => character.charCodeAt(0));
+    }
+
+    function renderGift(html) {
+      const style = document.querySelector("#album-style").innerHTML;
+      const script = document.createElement("script");
+      script.textContent = document.querySelector("#album-script").textContent;
+      const frame = document.createElement("iframe");
+      frame.title = "А помнишь…?";
+      frame.setAttribute("sandbox", "allow-scripts");
+      // The presentation runs inside the existing sandbox after the original story builds its DOM.
+      const end = html.lastIndexOf("</body>");
+      frame.srcdoc = end < 0 ? html + style + script.outerHTML
+        : html.slice(0, end) + style + script.outerHTML + html.slice(end);
+      document.body.replaceChildren(frame);
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      btn.disabled = true;
+      msg.textContent = "Открываем…";
+      try {
+        if (!crypto.subtle) throw new Error("context");
+        const material = await crypto.subtle.importKey(
+          "raw", new TextEncoder().encode(pw.value), "PBKDF2", false, ["deriveKey"]
+        );
+        const key = await crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: decode(salt), iterations, hash: "SHA-256" },
+          material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+        );
+        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: decode(iv) }, key, await loadGift());
+        pw.value = "";
+        renderGift(new TextDecoder().decode(plain));
+      } catch (error) {
+        msg.textContent = error.message === "context" ? "Открой сайт через HTTPS или в браузере."
+          : error.message === "download" ? "Не удалось загрузить подарок. Попробуй ещё раз."
+          : "Неверный пароль или повреждённый файл.";
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
